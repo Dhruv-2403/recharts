@@ -842,7 +842,7 @@ export const defaultPieProps = {
   nameKey: 'name',
   outerRadius: '80%',
   paddingAngle: 0,
-  rootTabIndex: 0,
+  rootTabIndex: undefined,
   startAngle: 0,
   stroke: '#fff',
   zIndex: DefaultZIndexes.area,

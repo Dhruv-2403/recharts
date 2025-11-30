@@ -1505,6 +1505,7 @@ describe('<Pie />', () => {
               outerRadius={200}
               data={sectorsData}
               dataKey="cy"
+              rootTabIndex={0}
             />
           </PieChart>
         </div>,
@@ -1592,6 +1593,57 @@ describe('<Pie />', () => {
       );
     });
 
+    test('Tab can not focus in pie chart by default (no rootTabIndex specified)', async () => {
+      const user = userEventSetup();
+      expect.assertions(3);
+      const timeout = 2000;
+      const { container } = render(
+        <div role="button" tabIndex={0} className="container">
+          <PieChart width={500} height={500}>
+            <Pie
+              isAnimationActive={false}
+              cx={250}
+              cy={250}
+              label
+              innerRadius={0}
+              outerRadius={200}
+              data={sectorsData}
+              dataKey="cy"
+              // No rootTabIndex prop - should default to undefined (not tabbable)
+            />
+          </PieChart>
+        </div>,
+      );
+      const pie = container.getElementsByClassName('recharts-pie')[0];
+      const pieContainer = document.getElementsByClassName('container')[0] as HTMLElement;
+
+      pieContainer.focus();
+      await waitFor(
+        () => {
+          expect(document.activeElement).toBe(pieContainer);
+        },
+        { timeout },
+      );
+
+      // Testing that pressing tab does NOT go into pie chart (default behavior)
+      await user.tab();
+      await waitFor(
+        () => {
+          expect(document.activeElement).not.toBe(pie);
+        },
+        { timeout },
+      );
+
+      // Testing that pressing tab goes out of container to body
+      await user.tab();
+      await waitFor(
+        () => {
+          expect(document.activeElement).toBe(document.body);
+        },
+        { timeout },
+      );
+    });
+
     test('Arrows move between sectors, and show tooltip information with accessibilityLayer', async () => {
       const user = userEventSetup();
       // but only when defaultIndex is set? I can't get this to work without it
@@ -1607,6 +1659,7 @@ describe('<Pie />', () => {
               outerRadius={200}
               dataKey="cy"
               data={sectorsData}
+              rootTabIndex={0}
             />
             {/* start at name="B" */}
             <Tooltip defaultIndex={1} />
@@ -1656,6 +1709,7 @@ describe('<Pie />', () => {
               outerRadius={200}
               dataKey="cy"
               data={sectorsData}
+              rootTabIndex={0}
             />
           </PieChart>
         </div>,
