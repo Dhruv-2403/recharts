@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import React from 'react';
 
-import { Bar, BarChart, LabelList, Scatter, ScatterChart, XAxis, YAxis, ZAxis } from '../../src';
+import { Bar, BarChart, Label, LabelList, Scatter, ScatterChart, XAxis, YAxis, ZAxis } from '../../src';
 import { expectScatterPoints } from '../helper/expectScatterPoints';
 import { expectLabels } from '../helper/expectLabel';
 
@@ -157,5 +157,15 @@ describe('<LabelList />', () => {
     const text = label[0].closest('text');
     expect(text).toBeInTheDocument();
     expect(text).toHaveAttribute('offset', '40');
+  });
+  it('should not crash when Label is passed as content to LabelList', () => {
+    const data = [{ name: 'Page A', uv: 4000, pv: 2400, amt: 2400 }];
+    render(
+      <BarChart width={150} height={40} data={data}>
+        <Bar dataKey="uv">
+          <LabelList content={Label} />
+        </Bar>
+      </BarChart>,
+    );
   });
 });
